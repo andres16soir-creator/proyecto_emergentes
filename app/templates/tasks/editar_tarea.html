@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block page_title %}Editar Tarea{% endblock %}
+{% block content %}
+<div class="card-pro" style="max-width: 800px;">
+  <form method="POST" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    
+    <div class="row mb-4">
+      <div class="col-md-8">
+        {{ form.titulo.label(class="form-label-pro d-block") }}
+        {{ form.titulo(class="form-control-pro") }}
+      </div>
+      <div class="col-md-4">
+        {{ form.tipo.label(class="form-label-pro d-block text-primary") }}
+        {{ form.tipo(class="form-control-pro border-primary", id="select-tipo") }}
+      </div>
+    </div>
+
+    <!-- NUEVO CAMPO: MÉTODO DE EVALUACIÓN (SOLO PARA EXÁMENES) -->
+    <div class="row mb-4" id="seccion-metodo" style="display: none;">
+      <div class="col-md-12">
+        {{ form.metodo_evaluacion.label(class="form-label-pro d-block text-danger") }}
+        {{ form.metodo_evaluacion(class="form-control-pro border-danger") }}
+        <small class="text-muted d-block mt-1">
+          <strong>Evaluar:</strong> El alumno sube un archivo PDF.<br>
+          <strong>Calificar:</strong> El docente pone la nota directamente (sin que el alumno suba nada).
+        </small>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-12">
+        {{ form.descripcion.label(class="form-label-pro d-block") }}
+        {{ form.descripcion(class="form-control-pro", rows=3) }}
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-12">
+        {{ form.fecha_entrega.label(class="form-label-pro d-block") }}
+        {{ form.fecha_entrega(class="form-control-pro", type="datetime-local") }}
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-6">
+        {{ form.archivo_url.label(class="form-label-pro d-block") }}
+        {{ form.archivo_url(class="form-control-pro", value=tarea.archivos[0].ruta_guardada if tarea.archivos and tarea.archivos[0].tipo_archivo == 'url' else '') }}
+      </div>
+      <div class="col-md-6">
+        {{ form.archivo_pdf.label(class="form-label-pro d-block") }}
+        {{ form.archivo_pdf(class="form-control-pro") }}
+        <small class="text-muted">Sube un nuevo PDF para reemplazar el actual.</small>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-3 pt-4 border-top border-light">
+      <a href="{{ url_for('tasks.index') }}" class="btn-outline-pro">Cancelar</a>
+      <button type="submit" class="btn-pro">Guardar Cambios</button>
+    </div>
+  </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var selectTipo = document.getElementById('select-tipo');
+        var seccionMetodo = document.getElementById('seccion-metodo');
+
+        function toggleMetodo() {
+            if (selectTipo.value === 'EXAMEN') {
+                seccionMetodo.style.display = 'flex';
+            } else {
+                seccionMetodo.style.display = 'none';
+            }
+        }
+
+        selectTipo.addEventListener('change', toggleMetodo);
+        toggleMetodo(); // Ejecutar al cargar
+    });
+</script>
+{% endblock %}

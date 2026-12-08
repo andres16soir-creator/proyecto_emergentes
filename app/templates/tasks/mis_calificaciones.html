@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block page_title %}Mis Calificaciones{% endblock %}
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card-pro d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #4f46e5, #6366f1) !important; color: white;">
+            <div>
+                <h5 class="fw-bold mb-1 text-white">Resumen Final del Curso</h5>
+                <p class="mb-0 text-white-50">Puntaje total acumulado</p>
+            </div>
+            <div class="text-end">
+                <h1 class="display-4 fw-bold mb-0">{{ total_final | round(2) }} <span class="fs-5">/ 100</span></h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for trimestre, lista in detalles.items() %}
+<div class="card-pro p-0 overflow-hidden mb-4">
+    <div class="p-4 border-bottom border-light bg-light">
+        <h5 class="fw-bold m-0 text-dark">{{ trimestre }}er Trimestre</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table-pro">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Tarea / Evaluación</th>
+                    <th>Nota Obtenida</th>
+                    <th>Puntaje Real</th>
+                    <th>Puntos Extra</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in lista %}
+                <tr>
+                    <td>
+                        {% if d.tarea.tipo == 'TAREA' %}
+                            <span class="badge bg-info text-dark">TAREA (10)</span>
+                        {% elif d.tarea.tipo == 'PRACTICA' %}
+                            <span class="badge bg-warning text-dark">PRACTICA (5)</span>
+                        {% elif d.tarea.tipo == 'EXAMEN' %}
+                            <span class="badge bg-danger text-white">EXAMEN (25)</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">{{ d.tarea.titulo }}</td>
+                    <td>
+                        {% if d.nota is not none %}
+                            <span class="fw-bold fs-5 text-primary">{{ d.nota }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if d.nota is not none %}
+                            <span class="fw-bold text-success">{{ d.puntaje | round(2) }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-warning fw-bold">
+                        {% if d.extra > 0 %}+{{ d.extra }}{% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">No hay evaluaciones en este trimestre.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

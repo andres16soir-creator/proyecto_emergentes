@@ -1,0 +1,153 @@
+<div class="card-pro p-0 overflow-hidden">
+    <div class="p-4 border-bottom border-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold m-0 text-dark">Listado de Tareas</h5>
+        {% if current_user.role.nombre == 'docente' %}
+        <a href="{{ url_for('tasks.agregar') }}" class="btn-pro"><i class="fa-solid fa-plus"></i> Nueva Tarea</a>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-pro">
+            <thead>
+                <tr>
+                    <th>Trimestre</th>
+                    <th>Tipo</th>
+                    <th>Tarea</th>
+                    <th>Vencimiento</th>
+                    <th>Estado</th>
+                    {% if current_user.role.nombre == 'estudiante' %}
+                    <th>Acción</th>
+                    {% else %}
+                    <th>Acciones</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tareas_filtradas %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ t.trimestre }}er T</td>
+                    <td>
+                        {% if t.tipo == 'TAREA' %}
+                            <span class="badge bg-info text-dark">TAREA</span>
+                        {% elif t.tipo == 'PRACTICA' %}
+                            <span class="badge bg-warning text-dark">PRÁCTICA</span>
+                        {% elif t.tipo == 'EXAMEN' %}
+                            <span class="badge bg-danger text-white">EXAMEN</span>
+                            {% if t.metodo_evaluacion == 'directa' %}
+                                <br><small class="text-muted fw-bold">(Calificación Directa)</small>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-semibold">{{ t.titulo }}</span>
+                        {% if t.descripcion %}
+                        <span class="text-muted small mt-1 d-block">{{ t.descripcion[:50] }}...</span>
+                        {% endif %}
+                        {% if t.archivos %}
+                        <div class="mt-2 d-flex flex-wrap gap-2">
+                            {% for a in t.archivos %}
+                                {% if a.tipo_archivo == 'pdf' %}
+                                <a href="{{ url_for('static', filename='uploads/' + a.ruta_guardada) }}" class="btn btn-sm btn-outline-primary py-0 px-2" target="_blank" style="font-size: 0.75rem;">
+                                    <i class="fa-solid fa-file-pdf me-1"></i> PDF
+                                </a>
+                                {% elif a.tipo_archivo == 'url' %}
+                                <a href="{{ a.ruta_guardada }}" class="btn btn-sm btn-outline-info py-0 px-2" target="_blank" style="font-size: 0.75rem;">
+                                    <i class="fa-solid fa-link me-1"></i> Enlace
+                                </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="text-muted"><i class="fa-regular fa-calendar me-2"></i>{{ t.fecha_entrega.strftime('%d/%m/%Y %H:%M') }}</span>
+                        {% if t.fecha_limite_rezago %}
+                        <span class="text-danger small mt-1 fw-bold d-block"><i class="fa-solid fa-clock-rotate-left me-1"></i>Rezago hasta: {{ t.fecha_limite_rezago.strftime('%d/%m/%Y %H:%M') }}</span>
+                        {% endif %}
+                    </td>
+                    
+                    {% if current_user.role.nombre == 'estudiante' %}
+                    <td>
+                        {% set entrega = t.entregas|selectattr('usuario_id', 'equalto', current_user.id)|first %}
+                        {% if entrega and entrega.nota_final is not none %}
+                            <span class="status-badge bg-success text-white"><i class="fa-solid fa-star"></i> Nota: {{ entrega.nota_final }}</span>
+                        {% elif t.metodo_evaluacion == 'directa' %}
+                            <span class="status-badge bg-light text-dark border"><i class="fa-solid fa-user-tie"></i> Calificación Directa</span>
+                        {% elif entrega %}
+                            <span class="status-badge status-entregada"><i class="fa-solid fa-check"></i> Entregada</span>
+                        {% else %}
+                            <span class="status-badge status-pendiente"><i class="fa-regular fa-clock"></i> Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% set esta_vencido = (not t.fecha_limite_rezago and now > t.fecha_entrega) or (t.fecha_limite_rezago and now > t.fecha_limite_rezago) %}
+                        
+                        {% if t.metodo_evaluacion == 'directa' %}
+                            <button class="btn btn-sm btn-light w-100 text-nowrap" disabled>Sin entrega requerida</button>
+                        {% elif esta_vencido and not entrega %}
+                            <button class="btn btn-sm btn-secondary w-100 text-nowrap" disabled>Plazo Vencido</button>
+                        {% elif entrega %}
+                            <form action="{{ url_for('tasks.cancelar_entrega', id=t.id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que deseas cancelar tu entrega?');" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-danger w-100 text-nowrap"><i class="fa-solid fa-xmark"></i> Cancelar Entrega</button>
+                            </form>
+                        {% else %}
+                            <a href="{{ url_for('tasks.entregar', id=t.id) }}" class="btn-pro btn-sm w-100 text-nowrap"><i class="fa-solid fa-upload"></i> Entregar</a>
+                        {% endif %}
+                    </td>
+                    {% else %}
+                    <td>
+                        <span class="status-badge bg-light text-dark border"><i class="fa-solid fa-file-import me-1"></i>{{ t.entregas|length }} entregas</span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('tasks.editar_tarea', id=t.id) }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <form action="{{ url_for('tasks.eliminar_tarea', id=t.id) }}" method="POST" class="m-0" onsubmit="return confirm('¿Eliminar esta tarea permanentemente?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                            <a href="{{ url_for('tasks.extender_plazo', id=t.id) }}" class="btn btn-sm btn-outline-pro text-warning" title="Extender"><i class="fa-solid fa-clock-rotate-left"></i></a>
+                            <button class="btn btn-sm btn-outline-pro" data-bs-toggle="collapse" data-bs-target="#entregas-{{t.id}}" title="Ver Entregas"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                
+                {% if current_user.role.nombre == 'docente' and t.entregas %}
+                <tr class="collapse bg-light" id="entregas-{{t.id}}">
+                    <td colspan="6" class="p-4">
+                        <h6 class="fw-bold mb-3 text-uppercase text-muted small">Entregas de Alumnos</h6>
+                        <ul class="list-unstyled mb-0">
+                            {% for e in t.entregas %}
+                            <li class="mb-2 p-3 bg-white rounded border border-light shadow-sm">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-bold text-dark"><i class="fa-solid fa-user-circle text-muted me-2"></i>{{ e.estudiante.username }}</span>
+                                        <span class="text-muted small ms-3"><i class="fa-regular fa-clock me-1"></i>{{ e.fecha_entrega.strftime('%d/%m/%Y %H:%M') }}</span>
+                                        {% if e.es_rezagado %}<span class="badge bg-danger ms-2">Rezagado</span>{% endif %}
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        {% for a in e.archivos %}
+                                            {% if a.tipo_archivo == 'pdf' %}
+                                            <a href="{{ url_for('static', filename='uploads/' + a.ruta_guardada) }}" class="btn btn-sm btn-outline-pro text-primary" target="_blank"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+                                            {% elif a.tipo_archivo == 'url' %}
+                                            <a href="{{ a.ruta_guardada }}" class="btn btn-sm btn-outline-pro text-info" target="_blank"><i class="fa-solid fa-link"></i> URL</a>
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        <a href="{{ url_for('tasks.calificar', entrega_id=e.id) }}" class="btn btn-sm btn-pro"><i class="fa-solid fa-check"></i> Calificar</a>
+                                    </div>
+                                </div>
+                                {% if e.comentario %}<p class="mb-0 mt-2 text-muted small"><strong>Comentario:</strong> {{ e.comentario }}</p>{% endif %}
+                                {% if e.nota_final is not none %}<p class="mb-0 mt-2 text-success small fw-bold"><i class="fa-solid fa-star"></i> Nota: {{ e.nota_final }}</p>{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                </tr>
+                {% endif %}
+                {% else %}
+                <tr><td colspan="6" class="text-center py-5 text-muted">No hay tareas registradas en esta sección.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

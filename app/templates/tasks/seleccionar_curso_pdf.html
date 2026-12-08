@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block page_title %}Seleccionar Materia{% endblock %}
+{% block content %}
+<div class="card-pro" style="max-width: 500px;">
+    <h4 class="fw-bold mb-4">Generar PDF de Alumnos</h4>
+    <form method="GET" action="{{ url_for('tasks.generar_pdf_alumnos') }}">
+        <div class="mb-4">
+            <label class="form-label-pro">Selecciona la materia</label>
+            <select name="curso_id" class="form-control-pro" required>
+                <option value="">-- Elige una materia --</option>
+                {% for c in cursos %}
+                <option value="{{ c.id }}">{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn-pro w-100">Generar PDF</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block page_title %}Gestión de Usuarios{% endblock %}
+{% block content %}
+
+<div class="card-pro p-0 overflow-hidden">
+    <div class="p-4 border-bottom border-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h5 class="fw-bold m-0 text-dark">Todos los Usuarios</h5>
+            <span class="text-muted small">{{ usuarios|length }} registrados en total</span>
+        </div>
+        
+        <!-- BUSCADOR -->
+        <form method="GET" action="{{ url_for('admin.usuarios') }}" class="d-flex gap-2" style="max-width: 400px; width: 100%;">
+            <input type="text" name="q" class="form-control-pro" placeholder="Buscar por nombre o correo..." value="{{ query }}">
+            <button type="submit" class="btn-pro text-nowrap"><i class="fa-solid fa-search"></i> Buscar</button>
+            {% if query %}
+            <a href="{{ url_for('admin.usuarios') }}" class="btn-outline-pro text-nowrap" title="Limpiar búsqueda"><i class="fa-solid fa-xmark"></i></a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-pro">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Materia</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td class="text-muted">#{{ u.id }}</td>
+                    <td class="fw-bold text-dark"><i class="fa-solid fa-user-circle me-2 text-secondary"></i>{{ u.username }}</td>
+                    <td class="text-muted">{{ u.email }}</td>
+                    <td>
+                        {% if u.role.nombre == 'admin' %}
+                            <span class="badge bg-danger">Admin</span>
+                        {% elif u.role.nombre == 'docente' %}
+                            <span class="badge bg-primary">Docente</span>
+                        {% else %}
+                            <span class="badge bg-success">Estudiante</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.curso %}
+                            {{ u.curso.nombre }}
+                        {% else %}
+                            <span class="text-muted small">Ninguna</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('admin.suplantar_usuario', id=u.id) }}" class="btn btn-sm btn-success" title="Ver sus tareas y entregas"><i class="fa-solid fa-right-to-bracket"></i> Entrar</a>
+                            <a href="{{ url_for('admin.editar_usuario', id=u.id) }}" class="btn btn-sm btn-outline-primary" title="Editar datos del usuario"><i class="fa-solid fa-pen"></i></a>
+                            
+                            {% if u.id != current_user.id %}
+                            <form action="{{ url_for('admin.eliminar_usuario', id=u.id) }}" method="POST" class="m-0" onsubmit="return confirm('¿Estás seguro de eliminar a este usuario?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar usuario"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-regular fa-folder-open fs-2 mb-3 d-block text-secondary"></i>
+                        No se encontraron usuarios que coincidan con la búsqueda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

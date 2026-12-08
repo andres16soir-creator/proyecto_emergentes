@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4 landscape; margin: 1cm; }
+        body { font-family: Arial, sans-serif; font-size: 10px; color: #333; }
+        h1 { text-align: center; font-size: 16px; margin-bottom: 10px; }
+        .header-info { text-align: center; margin-bottom: 15px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #000; padding: 4px; text-align: center; }
+        th { background-color: #f2f2f2; font-weight: bold; font-size: 9px; }
+        .alumno-col { text-align: left; width: 15%; font-weight: bold; font-size: 10px; }
+        .nota-col { width: 4%; }
+        .total-col { width: 4%; font-weight: bold; background-color: #fafafa; }
+        .total-final-col { width: 6%; font-weight: bold; background-color: #e5e7eb; font-size: 11px; }
+        .extra-col { background-color: #fffbeb; }
+    </style>
+</head>
+<body>
+    <h1>LIBRETA DE CALIFICACIONES</h1>
+    <div class="header-info">
+        <strong>Materia:</strong> {{ curso.nombre }} <br>
+        <strong>Docente:</strong> {{ docente.nombres }} {{ docente.apellido_paterno }} {{ docente.apellido_materno }} <br>
+        <strong>Fecha:</strong> {{ now.strftime('%d/%m/%Y') }}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2" class="alumno-col">Nombre</th>
+                <th colspan="5">1er Trimestre</th>
+                <th colspan="5">2do Trimestre</th>
+                <th colspan="5">3er Trimestre</th>
+                <th rowspan="2" class="total-final-col">TOTAL FINAL<br><small>(sobre 100)</small></th>
+            </tr>
+            <tr>
+                <th>Tarea</th>
+                <th>Práctica</th>
+                <th>Examen</th>
+                <th class="extra-col">Extra</th>
+                <th class="total-col">Total</th>
+                
+                <th>Tarea</th>
+                <th>Práctica</th>
+                <th>Examen</th>
+                <th class="extra-col">Extra</th>
+                <th class="total-col">Total</th>
+                
+                <th>Tarea</th>
+                <th>Práctica</th>
+                <th>Examen</th>
+                <th class="extra-col">Extra</th>
+                <th class="total-col">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in datos %}
+            {% set alumno = fila.alumno %}
+            {% set p = fila.puntajes %}
+            <tr>
+                <td class="alumno-col">
+                    {{ alumno.apellido_paterno }} {{ alumno.apellido_materno }}, {{ alumno.nombres }}
+                </td>
+                
+                <!-- 1er Trimestre -->
+                <td class="nota-col">{{ p['1']['tarea'] | round(2) if p['1']['tarea'] > 0 else '' }}</td>
+                <td class="nota-col">{{ p['1']['practica'] | round(2) if p['1']['practica'] > 0 else '' }}</td>
+                <td class="nota-col">{{ p['1']['examen'] | round(2) if p['1']['examen'] > 0 else '' }}</td>
+                <td class="extra-col fw-bold">{{ p['1']['extra'] | round(2) if p['1']['extra'] > 0 else '' }}</td>
+                <td class="total-col">{{ p['1']['total'] | round(2) }}</td>
+                
+                <!-- 2do Trimestre -->
+                <td class="nota-col">{{ p['2']['tarea'] | round(2) if p['2']['tarea'] > 0 else '' }}</td>
+                <td class="nota-col">{{ p['2']['practica'] | round(2) if p['2']['practica'] > 0 else '' }}</td>
+                <td class="nota-col">{{ p['2']['examen'] | round(2) if p['2']['examen'] > 0 else '' }}</td>
+                <td class="extra-col fw-bold">{{ p['2']['extra'] | round(2) if p['2']['extra'] > 0 else '' }}</td>
+                <td class="total-col">{{ p['2']['total'] | round(2) }}</td>
+                
+                <!-- 3er Trimestre -->
+                <td class="nota-col">{{ p['3']['tarea'] | round(2) if p['3']['tarea'] > 0 else '' }}</td>
+                <td class="nota-col">{{ p['3']['practica'] | round(2) if p['3']['practica'] > 0 else '' }}</td>
+                <td class="nota-col">{{ p['3']['examen'] | round(2) if p['3']['examen'] > 0 else '' }}</td>
+                <td class="extra-col fw-bold">{{ p['3']['extra'] | round(2) if p['3']['extra'] > 0 else '' }}</td>
+                <td class="total-col">{{ p['3']['total'] | round(2) }}</td>
+                
+                <!-- Total Final -->
+                <td class="total-final-col">{{ fila.total_final | round(2) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

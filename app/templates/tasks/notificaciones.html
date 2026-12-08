@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_title %}Notificaciones{% endblock %}
+{% block content %}
+
+<div class="card-pro p-0 overflow-hidden" style="max-width: 800px;">
+    <div class="p-4 border-bottom border-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold m-0 text-dark">Centro de Notificaciones</h5>
+        <span class="badge bg-primary rounded-pill">{{ notificaciones|length }} mensajes</span>
+    </div>
+
+    <div class="list-group list-group-flush">
+        {% for n in notificaciones %}
+        <div class="list-group-item p-4 d-flex gap-3 align-items-start border-bottom">
+            <div class="bg-primary bg-opacity-10 p-2 rounded-circle text-primary mt-1">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div class="flex-grow-1">
+                <p class="mb-1 fw-semibold text-dark" style="font-size: 1.05rem;">{{ n.mensaje }}</p>
+                <span class="text-muted small"><i class="fa-regular fa-clock me-1"></i>{{ n.fecha.strftime('%d/%m/%Y %H:%M') }}</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="fa-regular fa-bell-slash fs-2 mb-3 d-block text-secondary"></i>
+            No tienes notificaciones por el momento.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

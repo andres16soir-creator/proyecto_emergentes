@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block page_title %}Crear Nuevo Curso{% endblock %}
+{% block content %}
+<div class="card-pro" style="max-width: 600px;">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-4">
+            {{ form.nombre.label(class="form-label-pro d-block") }}
+            {{ form.nombre(class="form-control-pro", placeholder="Ej. Programación I") }}
+        </div>
+        <div class="mb-4">
+            {{ form.codigo.label(class="form-label-pro d-block") }}
+            {{ form.codigo(class="form-control-pro", placeholder="Ej. PROG-101") }}
+        </div>
+        <div class="d-flex justify-content-end gap-3 pt-4 border-top border-light">
+            <button class="btn-outline-pro" type="button" onclick="history.back()">Cancelar</button>
+            <button type="submit" class="btn-pro"><i class="fa-solid fa-save"></i> Guardar Curso</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

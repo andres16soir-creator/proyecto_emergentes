@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<style>
+    .materia-card {
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .materia-card:hover { border-color: #4f46e5; background: #f8fafc; }
+    .materia-input { display: none; }
+    .materia-checkbox {
+        width: 22px; height: 22px;
+        border: 2px solid #cbd5e1; border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s; flex-shrink: 0;
+    }
+    .materia-checkbox i { color: white; font-size: 14px; opacity: 0; transition: 0.2s; }
+    .materia-input:checked + .materia-checkbox { background-color: #4f46e5; border-color: #4f46e5; }
+    .materia-input:checked + .materia-checkbox i { opacity: 1; }
+    .materia-input:checked ~ .materia-texto { color: #4f46e5; font-weight: 700; }
+</style>
+
+<div class="card-pro p-4 p-md-5">
+  <div class="text-center mb-4">
+    <h3 class="fw-bold mb-1">Crear Cuenta</h3>
+    <p class="text-muted">Únete a la plataforma académica</p>
+  </div>
+
+  {% if form.errors %}
+  <div class="alert alert-danger p-3 rounded shadow-sm mb-4">
+      <ul class="mb-0 ps-3">
+      {% for field, errors in form.errors.items() %}
+          {% for error in errors %}
+              <li>{{ error }}</li>
+          {% endfor %}
+      {% endfor %}
+      </ul>
+  </div>
+  {% endif %}
+  
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    
+    <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">Datos Personales</h6>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form.nombres.label(class="form-label-pro d-block") }}
+            {{ form.nombres(class="form-control-pro", placeholder="Ej. Juan Carlos") }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form.ci.label(class="form-label-pro d-block") }}
+            {{ form.ci(class="form-control-pro", placeholder="Ej. 12345678") }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form.apellido_paterno.label(class="form-label-pro d-block") }}
+            {{ form.apellido_paterno(class="form-control-pro", placeholder="Ej. Pérez (Opcional)") }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form.apellido_materno.label(class="form-label-pro d-block") }}
+            {{ form.apellido_materno(class="form-control-pro", placeholder="Ej. Gómez (Opcional)") }}
+        </div>
+    </div>
+    <small class="text-muted d-block mb-4" style="margin-top: -10px;"><i class="fa-solid fa-circle-info me-1"></i> Debes completar al menos uno de los dos apellidos.</small>
+
+    <h6 class="text-primary fw-bold mb-3 mt-2 border-bottom pb-2">Datos de la Cuenta</h6>
+    <div class="row">
+        <div class="col-md-12 mb-3">
+            {{ form.email.label(class="form-label-pro d-block") }}
+            {{ form.email(class="form-control-pro", placeholder="correo@ejemplo.com") }}
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- OCULTAMOS EL SELECT DE ROL (ya no es necesario que el usuario elija) -->
+        <div class="col-md-6 mb-3 d-none">
+            {{ form.rol.label(class="form-label-pro d-block") }}
+            {{ form.rol(class="form-control-pro", id="select-rol") }}
+        </div>
+        <div class="col-md-12 mb-3">
+            {{ form.clave_acceso.label(class="form-label-pro d-block text-danger", id="label-clave") }}
+            {{ form.clave_acceso(class="form-control-pro border-danger", id="input-clave", placeholder="Clave de materia o ESTUDIANTE2026") }}
+        </div>
+    </div>
+
+    <div class="mb-4 p-4 rounded border bg-light" id="seccion-materias" style="display: none;">
+        <h6 class="fw-bold mb-3 text-primary">Selecciona tus Materias</h6>
+        <div class="row g-3">
+            {% for subfield in form.materias %}
+            <div class="col-md-6">
+                <label class="materia-card w-100 m-0" for="{{ subfield.id }}">
+                    {{ subfield(class="materia-input") }}
+                    <div class="materia-checkbox">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <span class="materia-texto fw-semibold text-dark">{{ subfield.label.text }}</span>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <h6 class="text-primary fw-bold mb-3 mt-2 border-bottom pb-2">Seguridad</h6>
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            {{ form.password.label(class="form-label-pro d-block") }}
+            {{ form.password(class="form-control-pro", placeholder="••••••••") }}
+        </div>
+        <div class="col-md-6 mb-4">
+            {{ form.confirm.label(class="form-label-pro d-block") }}
+            {{ form.confirm(class="form-control-pro", placeholder="••••••••") }}
+        </div>
+    </div>
+    
+    <button type="submit" class="btn-pro w-100 justify-content-center py-3">Registrarse</button>
+  </form>
+  
+  <div class="text-center mt-4">
+    <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-semibold text-primary">Volver al inicio de sesión</a>
+  </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var inputClave = document.getElementById('input-clave');
+        var selectRol = document.getElementById('select-rol');
+        var seccionMaterias = document.getElementById('seccion-materias');
+        
+        var materias = [
+            "INGENIERIA DE SOFTWARE", 
+            "INGENIERIA LEGAL Y ETICA", 
+            "TECNOLOGIAS EMERGENTES", 
+            "SISTEMAS DE INFORMACION GEOGRAFICA", 
+            "INGENIERIA ECONOMICA", 
+            "INGENIERIA DE SISTEMAS", 
+            "INGENIERIA DE REDES"
+        ];
+
+        function evaluarClave() {
+            var clave = inputClave.value.toUpperCase().trim();
+            var esMateria = materias.includes(clave);
+
+            if (esMateria) {
+                // Si es materia, el rol es docente y ocultamos materias
+                selectRol.value = 'docente';
+                seccionMaterias.style.display = 'none';
+            } else {
+                // Si es estudiante, mostramos materias
+                selectRol.value = 'estudiante';
+                seccionMaterias.style.display = 'block';
+            }
+        }
+
+        inputClave.addEventListener('input', evaluarClave);
+        evaluarClave();
+    });
+</script>
+{% endblock %}

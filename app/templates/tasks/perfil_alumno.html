@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block page_title %}Perfil del Alumno{% endblock %}
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card-pro h-100 d-flex flex-column align-items-center justify-content-center text-center">
+            <div class="bg-primary bg-opacity-10 p-4 rounded-circle mb-3">
+                <i class="fa-solid fa-user-graduate text-primary fs-1"></i>
+            </div>
+            <h4 class="fw-bold">{{ alumno.nombres }}</h4>
+            <p class="text-muted mb-1">{{ alumno.apellido_paterno }} {{ alumno.apellido_materno }}</p>
+            <span class="badge bg-secondary px-3 py-2 rounded-pill">CI: {{ alumno.ci }}</span>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card-pro h-100 d-flex flex-column justify-content-center">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0">Calificación Final del Curso</h5>
+                <i class="fa-solid fa-award text-warning fs-2"></i>
+            </div>
+            <h1 class="display-3 fw-bold text-primary mb-0">{{ total_final | round(2) }} <span class="fs-5 text-muted">/ 100</span></h1>
+            <div class="progress mt-3" style="height: 10px;">
+                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ total_final }}%" aria-valuenow="{{ total_final }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FORMULARIO DE PUNTOS EXTRA -->
+<div class="card-pro mb-4">
+    <h6 class="fw-bold mb-3"><i class="fa-solid fa-star text-warning me-2"></i> Añadir Puntos Extra</h6>
+    <form action="{{ url_for('tasks.puntos_extra', alumno_id=alumno.id) }}" method="POST" class="d-flex gap-3 align-items-end">
+        <div style="max-width: 200px;">
+            <label class="form-label-pro text-dark">Trimestre</label>
+            <select name="trimestre" id="select-trimestre" class="form-control-pro">
+                <option value="1">1er Trimestre (Límite 30)</option>
+                <option value="2">2do Trimestre (Límite 30)</option>
+                <option value="3">3er Trimestre (Límite 40)</option>
+            </select>
+        </div>
+        <div style="max-width: 200px;">
+            <label class="form-label-pro text-dark">Puntos</label>
+            <input type="number" name="puntos" step="0.1" class="form-control-pro" placeholder="Ej. 2.5" required>
+        </div>
+        <button type="submit" class="btn-pro"><i class="fa-solid fa-plus"></i> Sumar Puntos</button>
+    </form>
+</div>
+
+{% for t_num, lista in detalles.items() %}
+<div class="card-pro p-0 overflow-hidden mb-4">
+    <div class="p-4 border-bottom border-light bg-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold m-0 text-dark">{{ t_num }}er Trimestre</h5>
+        {% if t_num == '1' or t_num == '2' %}
+            <span class="badge bg-secondary">Límite: 30 pts</span>
+        {% else %}
+            <span class="badge bg-secondary">Límite: 40 pts</span>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table-pro">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Evaluación</th>
+                    <th>Calificación</th>
+                    <th>Puntaje Base</th>
+                    <th>Puntos Extra</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in lista %}
+                {% set t = d.tarea %}
+                <tr>
+                    <td>
+                        {% if t.tipo == 'TAREA' %}
+                            <span class="badge bg-info text-dark">TAREA</span>
+                        {% elif t.tipo == 'PRACTICA' %}
+                            <span class="badge bg-warning text-dark">PRACTICA</span>
+                        {% elif t.tipo == 'EXAMEN' %}
+                            <span class="badge bg-danger text-white">EXAMEN</span>
+                        {% elif t.tipo == 'EXTRA' %}
+                            <span class="badge bg-success text-white">EXTRA</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">{{ t.titulo }}</td>
+                    <td>
+                        {% if d.nota is not none %}
+                            <span class="fw-bold fs-5 text-primary">{{ d.nota }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ d.puntaje | round(2) }}</td>
+                    <td class="text-warning fw-bold">+{{ d.extra }}</td>
+                    <td>
+                        {% if t.metodo_evaluacion == 'directa' and d.nota is none %}
+                            <a href="{{ url_for('tasks.calificar_directa', tarea_id=t.id, alumno_id=alumno.id) }}" class="btn btn-sm btn-pro">Calificar Examen</a>
+                        {% elif d.nota is not none %}
+                            <span class="badge bg-success">Calificado</span>
+                        {% elif d.tarea.entregas|selectattr('usuario_id', 'equalto', alumno.id)|list|length > 0 %}
+                            <span class="badge bg-info text-dark">Entregado (Calificar)</span>
+                        {% else %}
+                            <span class="badge bg-secondary">No entregó</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No hay evaluaciones en este trimestre.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

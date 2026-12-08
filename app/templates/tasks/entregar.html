@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block page_title %}Entregar Tarea{% endblock %}
+{% block content %}
+<div class="card-pro" style="max-width: 700px;">
+    <div class="mb-4 pb-3 border-bottom border-light">
+        <h4 class="fw-bold mb-1">{{ tarea.titulo }}</h4>
+        <p class="text-muted mb-0"><i class="fa-regular fa-calendar me-2"></i>Vence: {{ tarea.fecha_entrega.strftime('%d/%m/%Y %H:%M') }}</p>
+        <p class="text-muted small mt-2">{{ tarea.descripcion }}</p>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="mb-4">
+            {{ form.comentario.label(class="form-label-pro d-block") }}
+            {{ form.comentario(class="form-control-pro", rows=3, placeholder="Escribe algún comentario adicional...") }}
+        </div>
+        <div class="mb-4">
+            {{ form.archivo_url.label(class="form-label-pro d-block") }}
+            {{ form.archivo_url(class="form-control-pro", placeholder="https://github.com/mi-proyecto...") }}
+        </div>
+        <div class="mb-4">
+            {{ form.archivo_pdf.label(class="form-label-pro d-block") }}
+            {{ form.archivo_pdf(class="form-control-pro") }}
+            <small class="text-muted">Máximo 16MB. Formato PDF preferido.</small>
+        </div>
+        <div class="d-flex justify-content-end gap-3 pt-4 border-top border-light">
+            <button class="btn-outline-pro" type="button" onclick="history.back()">Cancelar</button>
+            <button type="submit" class="btn-pro"><i class="fa-solid fa-upload"></i> Subir Entrega</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

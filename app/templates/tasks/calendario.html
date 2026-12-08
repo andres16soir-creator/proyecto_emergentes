@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block page_title %}Calendario de Entregas{% endblock %}
+{% block content %}
+<div class="card-pro">
+    <div id="calendar"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'es',
+            firstDay: 1, /* Inicia en Lunes */
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            buttonText: {
+                today: 'Hoy',
+                month: 'Mes',
+                week: 'Semana'
+            },
+            events: '/tasks/api/eventos',
+            eventClick: function(info) {
+                alert('Tarea: ' + info.event.title + '\nVence: ' + info.event.start.toLocaleString());
+                info.jsEvent.preventDefault();
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}
