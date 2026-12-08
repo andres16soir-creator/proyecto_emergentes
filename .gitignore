@@ -1,9 +1,20 @@
+# Entorno virtual
 venv/
-instance/
+.venv/
+env/
+
+# Archivos de Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Archivos de configuración local (no subir secretos)
 .env
-instance/
-__pycache__/
-*.pyc
-.env
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# NOTA: Hemos quitado "instance/" de aquí a propósito
+# para que la base de datos tareas.db se suba a GitHub
+# y el docente pueda revisarla.
