@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-from flask import Flask
+from flask import Flask, redirect, url_for
 from flask_login import LoginManager
 from config import Config
 from app.models import db, User
@@ -17,6 +17,7 @@ def create_app(config_class=Config):
     login_manager.login_message = 'Debes iniciar sesión para acceder.'
     login_manager.login_message_category = 'warning'
 
+    # Registro de Blueprints
     from app.auth import bp as auth_bp
     app.register_blueprint(auth_bp, url_prefix='/auth')
 
@@ -28,9 +29,15 @@ def create_app(config_class=Config):
 
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+    # Inyectar 'now' en las plantillas
     @app.context_processor
     def inject_now():
         return {'now': datetime.now()}
+
+    # RUTA RAÍZ PARA REDIRIGIR AL LOGIN
+    @app.route('/')
+    def index():
+        return redirect(url_for('auth.login'))
 
     return app
 
