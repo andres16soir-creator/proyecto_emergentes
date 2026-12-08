@@ -116,3 +116,40 @@ body {
 .fc-button-primary { background-color: var(--surface) !important; border-color: var(--border) !important; color: var(--text-main) !important; font-weight: 600 !important; border-radius: 8px !important; }
 .fc-button-primary:hover { background-color: #f1f5f9 !important; }
 .fc-button-active { background-color: var(--primary) !important; border-color: var(--primary) !important; color: white !important; }
+
+/* --- ESTILOS RESPONSIVE (Móviles y Tablets) --- */
+@media (max-width: 768px) {
+    /* Ocultar la barra lateral en móviles */
+    .sidebar {
+        display: none !important;
+    }
+    
+    /* Hacer que el contenido ocupe el 100% */
+    .main-content {
+        margin-left: 0 !important;
+        padding: 1rem !important;
+        width: 100% !important;
+    }
+
+    /* Ajustar el título de la página */
+    .header-title {
+        font-size: 1.4rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Hacer que las tablas se deslicen horizontalmente si son muy anchas */
+    .table-responsive {
+        border-radius: 12px;
+    }
+
+    /* Ajustar las tarjetas y formularios */
+    .card-pro {
+        padding: 1rem !important;
+    }
+    
+    /* Evitar que los botones se desborden */
+    .btn-pro, .btn-outline-pro {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
