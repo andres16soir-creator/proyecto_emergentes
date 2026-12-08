@@ -1,10 +1,16 @@
 import os
+from flask import redirect, url_for
 from app import create_app, db
 from app.models import Role, EstadoTarea, Curso, User
 
 app = create_app()
 os.makedirs(app.instance_path, exist_ok=True)
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+# Ruta raíz para evitar el error 404 en Render
+@app.route('/')
+def index_redirect():
+    return redirect(url_for('auth.login'))
 
 with app.app_context():
     db.create_all()
