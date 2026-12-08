@@ -39,6 +39,10 @@ def create_app(config_class=Config):
     def index():
         return redirect(url_for('auth.login'))
 
+    # Registrar el comando personalizado (¡CORREGIDO AQUÍ!)
+    from app.commands.crear_admin import crear_admin_command
+    app.cli.add_command(crear_admin_command)
+
     return app
 
 @login_manager.user_loader
